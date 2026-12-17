@@ -32,38 +32,38 @@ func (me *messageEncoder) encode(m *Message) error {
 	//   1 byte:   TagEnd
 
 	// Encode message header
-	var err error
-	err = me.encodeU16(uint16(m.Version))
+	err := me.encodeU16(uint16(m.Version))
 	if err == nil {
 		err = me.encodeU16(uint16(m.Code))
 	}
 	if err == nil {
 		err = me.encodeU32(uint32(m.RequestID))
 	}
+	if err != nil {
+		return err
+	}
 
 	// Encode attributes
 	for _, grp := range m.AttrGroups() {
 		err = me.encodeTag(grp.Tag)
-		if err == nil {
-			for _, attr := range grp.Attrs {
-				if attr.Name == "" {
-					err = errors.New("Attribute without name")
-				} else {
-					err = me.encodeAttr(attr, true)
-				}
+		if err != nil {
+			return err
+		}
 
-				if err != nil {
-					return err
-				}
+		for _, attr := range grp.Attrs {
+			if attr.Name == "" {
+				err = errors.New("Attribute without name")
+			} else {
+				err = me.encodeAttr(attr, true)
+			}
+
+			if err != nil {
+				return err
 			}
 		}
 	}
 
-	if err == nil {
-		err = me.encodeTag(TagEnd)
-	}
-
-	return err
+	return me.encodeTag(TagEnd)
 }
 
 // Encode attribute
@@ -202,8 +202,13 @@ func (me *messageEncoder) encodeValue(tag Tag, v Value) error {
 
 	// Encode the value
 	err = me.encodeU16(uint16(len(data)))
-	if err == nil {
-		err = me.write(data)
+	if err != nil {
+		return err
+	}
+
+	err = me.write(data)
+	if err != nil {
+		return err
 	}
 
 	// Handle collection

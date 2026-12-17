@@ -23,20 +23,27 @@ import (
 //
 // It accepts some first bytes and after that always returns an error.
 // It is used to test I/O error return from the Message.Encode function.
-type errWriter struct{ skip int }
+type errWriter struct {
+	skip   int // How much data to skip
+	errcnt int // Now much times error returned
+}
 
 var _ = io.Writer(&errWriter{})
 
-func (ewr *errWriter) Write(data []byte) (int, error) {
-	if len(data) <= ewr.skip {
-		ewr.skip -= len(data)
+func (w *errWriter) Write(data []byte) (int, error) {
+	switch {
+	case len(data) <= w.skip:
+		w.skip -= len(data)
 		return len(data), nil
+
+	case w.skip > 0:
+		n := w.skip
+		w.skip = 0
+		return n, nil
 	}
 
-	n := ewr.skip
-	ewr.skip = 0
-
-	return n, errors.New("I/O error")
+	w.errcnt++
+	return 0, errors.New("I/O error")
 }
 
 // errValue implements Value interface and returns
@@ -272,8 +279,12 @@ func TestEncodeErrors(t *testing.T) {
 	assertNoError(t, err)
 
 	for skip := 0; skip < len(data); skip++ {
-		err = m.Encode(&errWriter{skip})
+		w := &errWriter{skip: skip}
+		err = m.Encode(w)
 		assertErrorIs(t, err, "I/O error")
+		if w.errcnt > 1 {
+			t.Fatalf("endoder didn't stop after write error")
+		}
 	}
 
 	// encode error
