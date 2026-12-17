@@ -465,7 +465,7 @@ func (Time) decode(data []byte) (Value, error) {
 		err = fmt.Errorf("bad deciseconds %d", data[7])
 	case data[8] != '+' && data[8] != '-':
 		return nil, errors.New("bad UTC sign")
-	case data[9] > 11:
+	case data[9] > 13:
 		err = fmt.Errorf("bad UTC hours %d", data[9])
 	case data[10] > 59:
 		err = fmt.Errorf("bad UTC minutes %d", data[10])

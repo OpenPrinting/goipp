@@ -26,6 +26,8 @@ func TestValueEncode(t *testing.T) {
 	tm1, _ := time.ParseInLocation(time.RFC3339, "2025-03-29T16:48:53+03:30", loc1)
 	loc2 := time.FixedZone("UTC-3", -3*3600)
 	tm2, _ := time.ParseInLocation(time.RFC3339, "2025-03-29T16:48:53-03:00", loc2)
+	loc3 := time.FixedZone("UTC+13:59", 13*3600+59*60)
+	tm3, _ := time.ParseInLocation(time.RFC3339, "2025-03-29T16:48:53+13:59", loc3)
 
 	type testData struct {
 		v    Value  // Input value
@@ -136,6 +138,22 @@ func TestValueEncode(t *testing.T) {
 			},
 		},
 
+		{
+			v: Time{tm3},
+			data: []byte{
+				0x07, 0xe9,
+				0x03, // Month, 1...12
+				0x1d, // Day, 1...31
+				0x10, // Hour, 0...23
+				0x30, // Minutes, 0...59
+				0x35, // Seconds, 0...59
+				0x00, // Deci-seconds, 0...9
+				'+',  // Direction from UTC, +/-
+				0x0d, // Hours from UTC
+				0x3b, // Minutes from UTC
+			},
+		},
+
 		// Collection
 		//
 		// Note, Collection.encode is the stub and encodes
@@ -194,6 +212,8 @@ func TestValueDecode(t *testing.T) {
 	tm1, _ := time.ParseInLocation(time.RFC3339, "2025-03-29T16:48:53+03:30", loc1)
 	loc2 := time.FixedZone("UTC-3", -3*3600)
 	tm2, _ := time.ParseInLocation(time.RFC3339, "2025-03-29T16:48:53-03:00", loc2)
+	loc3 := time.FixedZone("UTC+13:59", 13*3600+59*60)
+	tm3, _ := time.ParseInLocation(time.RFC3339, "2025-03-29T16:48:53+13:59", loc3)
 
 	type testData struct {
 		data []byte // Input data
@@ -299,6 +319,23 @@ func TestValueDecode(t *testing.T) {
 				0x00, // Minutes from UTC
 			},
 			v: Time{tm2},
+		},
+
+		{
+			// Good time, UTC+13:59 (max possible offset)
+			data: []byte{
+				0x07, 0xe9,
+				0x03, // Month, 1...12
+				0x1d, // Day, 1...31
+				0x10, // Hour, 0...23
+				0x30, // Minutes, 0...59
+				0x35, // Seconds, 0...59
+				0x00, // Deci-seconds, 0...9
+				'+',  // Direction from UTC, +/-
+				0x0d, // Hours from UTC
+				0x3b, // Minutes from UTC
+			},
+			v: Time{tm3},
 		},
 
 		{
