@@ -779,7 +779,7 @@ func (v Binary) Format(f fmt.State, verb rune) {
 		isPrintable := true
 		remaining := []byte(v)
 
-		for len(remaining) > 0 {
+		for len(remaining) > 0 && isPrintable {
 			r, size := utf8.DecodeRune(remaining)
 			if r == utf8.RuneError && size == 1 {
 				// Invalid UTF-8 sequence encountered.
@@ -805,7 +805,6 @@ func (v Binary) Format(f fmt.State, verb rune) {
 			default:
 				if !unicode.IsPrint(r) {
 					isPrintable = false
-					break
 				}
 			}
 
