@@ -4,13 +4,14 @@
 ![GitHub](https://img.shields.io/github/license/OpenPrinting/goipp)
 [![Coverage Status](https://coveralls.io/repos/github/OpenPrinting/goipp/badge.svg?branch=master)](https://coveralls.io/github/OpenPrinting/goipp?branch=master)
 
-The goipp library is fairly complete implementation of IPP core protocol in
-pure Go. Essentially, it is  IPP messages parser/composer. Transport is
-not implemented here, because Go standard library has an excellent built-in
-HTTP client, and it doesn't make a lot of sense to wrap it here.
+The goipp library is a fairly complete implementation of the IPP core
+protocol (RFC 8010) in pure Go. Essentially, it is an IPP message
+parser/composer. Transport is not implemented here, because the Go standard
+library has an excellent built-in HTTP client and server, and it doesn't
+make a lot of sense to duplicate that here.
 
-High-level requests, like "print a file" are also not implemented, only the
+High-level requests, like "print a file", are also not implemented, only the
 low-level stuff.
 
-All documentation is on godoc.org -- follow the link above. Pull requests
-are welcomed, assuming they don't break existing API.
+All documentation is on pkg.go.dev -- follow the link above. Pull requests
+are welcome, assuming they don't break the existing API.
