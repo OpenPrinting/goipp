@@ -412,12 +412,13 @@ func (v Time) encode() ([]byte, error) {
 	//                    (use 60 for leap-second)
 	//       7       8    deci-seconds              0..9
 	//       8       9    direction from UTC        '+' / '-'
-	//       9      10    hours from UTC*           0..13
+	//       9      10    hours from UTC*           0..14
 	//      10      11    minutes from UTC          0..59
 	//
 	//     * Notes:
 	//     - the value of year is in network-byte order
 	//     - daylight saving time in New Zealand is +13
+	//     - Kiribata has a UTC+14 time zone (according to CUPS sourced)
 
 	year := v.Year()
 	_, zone := v.Zone()
@@ -465,7 +466,7 @@ func (Time) decode(data []byte) (Value, error) {
 		err = fmt.Errorf("bad deciseconds %d", data[7])
 	case data[8] != '+' && data[8] != '-':
 		return nil, errors.New("bad UTC sign")
-	case data[9] > 13:
+	case data[9] > 14:
 		err = fmt.Errorf("bad UTC hours %d", data[9])
 	case data[10] > 59:
 		err = fmt.Errorf("bad UTC minutes %d", data[10])
