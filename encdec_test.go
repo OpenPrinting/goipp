@@ -156,6 +156,9 @@ func testEncodeDecodeMessage() *Message {
 	m.Operation.Add(MakeAttribute("type_string_1", TagString, String("hello")))
 	m.Operation.Add(MakeAttribute("type_string_2", TagString, String("")))
 
+	m.Operation.Add(MakeAttribute("type_keyword_1", TagKeyword, String("kw-1")))
+	m.Operation.Add(MakeAttribute("type_keyword_2", TagKeyword, Binary("kw-2")))
+
 	m.Operation.Add(MakeAttribute("type_time_1", TagDateTime,
 		parseTime("01/02 03:04:05PM '06 -0700")))
 	m.Operation.Add(MakeAttribute("type_time_2", TagDateTime,
