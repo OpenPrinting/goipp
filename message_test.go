@@ -530,7 +530,7 @@ func TestMessageReset(t *testing.T) {
 
 	m.Reset()
 
-	if !reflect.ValueOf(m).IsZero() {
+	if !reflect.DeepEqual(m, Message{}) {
 		t.Errorf("Message.Reset test failed")
 	}
 }
