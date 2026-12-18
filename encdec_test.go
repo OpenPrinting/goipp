@@ -763,6 +763,75 @@ func TestDecodeValueErrors(t *testing.T) {
 	assertErrorIs(t, err, "textWithLanguage: extra 2 bytes at the end of value")
 }
 
+// TestDecodeNestingLimit tests decoding of messages with
+// too deeply nested collections.
+func TestDecodeNestingLimit(t *testing.T) {
+	// Build a testing message
+	buf := bytes.Buffer{}
+
+	// Start with empty message.
+	msg := NewResponse(DefaultVersion, StatusOk, 0x12345678)
+	msg.Encode(&buf)
+
+	// Strip trailing TagEnd
+	buf.Truncate(buf.Len() - 1)
+
+	// Start TagOperationGroup and generate a lot of
+	// TagBeginCollection records
+	buf.WriteByte(byte(TagOperationGroup))
+
+	// Add top-level attribute
+	buf.WriteByte(byte(TagBeginCollection))
+	buf.WriteByte(0)   // \ Name length
+	buf.WriteByte(1)   // /
+	buf.WriteByte('c') // Name
+	buf.WriteByte(0)   // \ Value length
+	buf.WriteByte(0)   // /
+
+	// Generate a lot of nested collections
+	const nesting = 64
+	for i := 0; i < nesting; i++ {
+		// Add a member name
+		buf.WriteByte(byte(TagMemberName))
+		buf.WriteByte(0)   // \ Name length
+		buf.WriteByte(0)   // /
+		buf.WriteByte(0)   // \ Value length
+		buf.WriteByte(1)   // /
+		buf.WriteByte('x') // Name
+
+		// Add a member body
+		buf.WriteByte(byte(TagBeginCollection)) // Attribute tag
+		buf.WriteByte(0)                        // \ Name length
+		buf.WriteByte(0)                        // /
+		buf.WriteByte(0)                        // \ Value length
+		buf.WriteByte(0)                        // /
+	}
+
+	// Close all collections
+	for i := 0; i < nesting; i++ {
+		buf.WriteByte(byte(TagEndCollection)) // Attribute tah
+		buf.WriteByte(0)                      // \ Name length
+		buf.WriteByte(0)                      // /
+		buf.WriteByte(0)                      // \ Value length
+		buf.WriteByte(0)                      // /
+	}
+
+	// Terminate message
+	buf.WriteByte(byte(TagEnd))
+
+	// Now decode
+	msg.Reset()
+	err := msg.Decode(&buf)
+
+	if err == nil {
+		t.Fatalf("collection nesting overflow not caught")
+	}
+
+	if !strings.HasPrefix(err.Error(), "Collection: nesting depth exceeds maximum") {
+		t.Fatalf("unexpected error: %s", err)
+	}
+}
+
 // Test TagExtension
 func TestTagExtension(t *testing.T) {
 	// Normal tag cannot exceed 0xff and there is no automatic
