@@ -2,7 +2,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/https:/github.com)](https://pkg.go.dev/github.com/OpenPrinting/goipp)
 ![GitHub](https://img.shields.io/github/license/OpenPrinting/goipp)
-[![Coverage Status](coveralls.io/repos/github/OpenPrinting/goipp/badge.svg?branch=master)](coveralls.io/github/OpenPrinting/goipp?branch=master)
+[![Coverage Status](https://coveralls.io/repos/github/OpenPrinting/goipp/badge.svg?branch=master)](https://coveralls.io/github/OpenPrinting/goipp?branch=master)
 
 The goipp library is fairly complete implementation of IPP core protocol in
 pure Go. Essentially, it is  IPP messages parser/composer. Transport is
