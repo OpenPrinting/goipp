@@ -195,7 +195,7 @@ func (md *messageDecoder) decode(m *Message) error {
 func (md *messageDecoder) decodeCollection(depth int) (Collection, error) {
 	collection := make(Collection, 0)
 
-	if depth > MaxCollectionDepth {
+	if depth >= MaxCollectionDepth {
 		err := fmt.Errorf("Collection: nesting depth exceeds maximum (%d)", depth)
 		return nil, err
 	}
