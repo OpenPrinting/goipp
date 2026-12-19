@@ -1,8 +1,9 @@
 # goipp
 
-[![Go Reference](https://pkg.go.dev/badge/https:/github.com)](https://pkg.go.dev/github.com/OpenPrinting/goipp)
+[![Go Reference](https://pkg.go.dev/badge/github.com/OpenPrinting/goipp.svg)](https://pkg.go.dev/github.com/OpenPrinting/goipp)
 ![GitHub](https://img.shields.io/github/license/OpenPrinting/goipp)
 [![Coverage Status](https://coveralls.io/repos/github/OpenPrinting/goipp/badge.svg?branch=master)](https://coveralls.io/github/OpenPrinting/goipp?branch=master)
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge.svg)](https://github.com/avelino/awesome-go)
 
 The goipp library is a fairly complete implementation of the IPP core protocol
 [RFC 8010](https://www.rfc-editor.org/info/rfc8010/) in pure Go. Essentially,
