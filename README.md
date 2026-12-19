@@ -18,5 +18,5 @@ The library has been used in production for years in
 projects. It follows strict backward-compatibility guarantees similar to the Go
 standard library — existing public APIs will not be broken.
 
-All documentation is on **pkg.go.dev** -- follow the link above. Pull requests
-are welcome, assuming they don't break the existing API.
+All documentation is on [pkg.go.dev](https://pkg.go.dev/github.com/OpenPrinting/goipp).
+Pull requests are welcome, assuming they don't break the existing API.
