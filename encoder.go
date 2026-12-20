@@ -155,13 +155,17 @@ func (me *messageEncoder) encodeName(name string) error {
 func (me *messageEncoder) encodeValue(tag Tag, v Value) error {
 	// Check Value type vs the Tag
 	tagType := tag.Type()
+	if tagType == TypeVoid {
+		// If tag.Type() is void, ignore supplied data
+		v = Void{}
+	} else if v == nil {
+		return fmt.Errorf("Tag %s: %s value required, nil present",
+			tag, tagType)
+	}
+
 	valType := v.Type()
 
 	switch {
-	// If tag.Type() is void, ignore supplied data
-	case tagType == TypeVoid:
-		v = Void{}
-
 	// If types are the same, we are OK
 	case tagType == valType:
 
@@ -172,7 +176,7 @@ func (me *messageEncoder) encodeValue(tag Tag, v Value) error {
 	// Otherwise, we have a type error. Report it
 	default:
 		return fmt.Errorf("Tag %s: %s value required, %s present",
-			tag, tagType, v.Type())
+			tag, tagType, valType)
 	}
 
 	// Convert Value to bytes in wire representation.

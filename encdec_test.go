@@ -2362,3 +2362,22 @@ var attrsPantumM7300FDW = []byte{
 	0x00, 0x00, 0x13, 0x74, 0x77, 0x6f, 0x2d, 0x73, 0x69, 0x64, 0x65, 0x64,
 	0x2d, 0x6c, 0x6f, 0x6e, 0x67, 0x2d, 0x65, 0x64, 0x67, 0x65, 0x03,
 }
+
+func TestEncodeVoidNilValue(t *testing.T) {
+	m := NewRequest(DefaultVersion, OpGetPrinterAttributes, 1)
+	m.Operation.Add(MakeAttr("attr-no-value", TagNoValue, nil))
+	b, err := m.EncodeBytes()
+	if err != nil {
+		t.Fatalf("EncodeBytes failed for TagNoValue with nil value: %v", err)
+	}
+	var dec Message
+	if err := dec.DecodeBytes(b); err != nil {
+		t.Fatalf("DecodeBytes failed: %v", err)
+	}
+
+	m2 := NewRequest(DefaultVersion, OpGetPrinterAttributes, 2)
+	m2.Operation.Add(MakeAttr("bad-int", TagInteger, nil))
+	if _, err := m2.EncodeBytes(); err == nil {
+		t.Fatalf("Expected error encoding TagInteger with nil value, got nil")
+	}
+}
