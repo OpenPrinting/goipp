@@ -2362,3 +2362,19 @@ var attrsPantumM7300FDW = []byte{
 	0x00, 0x00, 0x13, 0x74, 0x77, 0x6f, 0x2d, 0x73, 0x69, 0x64, 0x65, 0x64,
 	0x2d, 0x6c, 0x6f, 0x6e, 0x67, 0x2d, 0x65, 0x64, 0x67, 0x65, 0x03,
 }
+
+func TestEncodeInvalidGroupTag(t *testing.T) {
+	m := &Message{
+		Version:   DefaultVersion,
+		Code:      Code(OpGetPrinterAttributes),
+		RequestID: 1,
+		Groups: Groups{
+			{
+				Tag:   TagEnd,
+				Attrs: Attributes{MakeAttr("attributes-charset", TagCharset, String("utf-8"))},
+			},
+		},
+	}
+	_, err := m.EncodeBytes()
+	assertErrorIs(t, err, "Invalid group tag")
+}

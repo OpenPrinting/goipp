@@ -45,6 +45,9 @@ func (me *messageEncoder) encode(m *Message) error {
 
 	// Encode attributes
 	for _, grp := range m.AttrGroups() {
+		if !grp.Tag.IsGroup() {
+			return fmt.Errorf("Invalid group tag %s", grp.Tag)
+		}
 		err = me.encodeTag(grp.Tag)
 		if err != nil {
 			return err
