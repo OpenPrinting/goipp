@@ -261,7 +261,7 @@ func (md *messageDecoder) decodeCollection(depth int) (Collection, error) {
 				attr.Name = memberName
 				collection = append(collection, attr)
 				memberName = ""
-			} else if len(collection) > 0 {
+			} else if len(collection) > 0 && attr.Name == "" {
 				l := len(collection)
 				collection[l-1].Values.Add(tag, attr.Values[0].V)
 			} else {
