@@ -12,7 +12,9 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"math"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -58,6 +60,12 @@ func TestValueEncode(t *testing.T) {
 				0xff, 0xff, 0xff, 0x9c, 0x00, 0x00, 0x00, 0x64,
 			},
 		},
+		{
+			v: Range{math.MinInt32, math.MaxInt32},
+			data: []byte{
+				0x80, 0x00, 0x00, 0x00, 0x7f, 0xff, 0xff, 0xff,
+			},
+		},
 
 		// Resolution
 		{
@@ -69,6 +77,14 @@ func TestValueEncode(t *testing.T) {
 			data: []byte{
 				0x00, 0x00, 0x00, 0x96, // 150
 				0x00, 0x00, 0x01, 0x2c, // 300
+				0x03,
+			},
+		},
+		{
+			v: Resolution{math.MinInt32, math.MaxInt32, UnitsDpi},
+			data: []byte{
+				0x80, 0x00, 0x00, 0x00,
+				0x7f, 0xff, 0xff, 0xff,
 				0x03,
 			},
 		},
@@ -154,6 +170,34 @@ func TestValueEncode(t *testing.T) {
 			},
 		},
 
+		{
+			v: Time{time.Date(0, time.January, 1, 0, 0, 0, 0, time.UTC)},
+			data: []byte{
+				0x00, 0x00,
+				0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
+				'+', 0x00, 0x00,
+			},
+		},
+
+		{
+			v: Time{time.Date(math.MaxUint16, time.December, 31, 23, 59, 59, 0, time.UTC)},
+			data: []byte{
+				0xff, 0xff,
+				0x0c, 0x1f, 0x17, 0x3b, 0x3b, 0x00,
+				'+', 0x00, 0x00,
+			},
+		},
+
+		{
+			v:   Time{time.Date(-1, time.January, 1, 0, 0, 0, 0, time.UTC)},
+			err: "Time Year -1 out of range",
+		},
+
+		{
+			v:   Time{time.Date(math.MaxUint16+1, time.January, 1, 0, 0, 0, 0, time.UTC)},
+			err: "Time Year 65536 out of range",
+		},
+
 		// Collection
 		//
 		// Note, Collection.encode is the stub and encodes
@@ -165,6 +209,42 @@ func TestValueEncode(t *testing.T) {
 			},
 			data: []byte{},
 		},
+	}
+
+	if strconv.IntSize > 32 {
+		minInt32 := int64(math.MinInt32)
+		maxInt32 := int64(math.MaxInt32)
+		one := int64(1)
+		minInt32Minus1 := int(minInt32 - 1)
+		maxInt32Plus1 := int(maxInt32 + 1)
+		shifted32 := int(one << 32)
+
+		tests = append(tests,
+			testData{
+				v:   Range{Lower: shifted32, Upper: 0},
+				err: fmt.Sprintf("Range Lower %d out of range", shifted32),
+			},
+			testData{
+				v:   Range{Lower: minInt32Minus1, Upper: 0},
+				err: fmt.Sprintf("Range Lower %d out of range", minInt32Minus1),
+			},
+			testData{
+				v:   Range{Lower: 0, Upper: maxInt32Plus1},
+				err: fmt.Sprintf("Range Upper %d out of range", maxInt32Plus1),
+			},
+			testData{
+				v:   Resolution{Xres: shifted32, Yres: 300, Units: UnitsDpi},
+				err: fmt.Sprintf("Resolution Xres %d out of range", shifted32),
+			},
+			testData{
+				v:   Resolution{Xres: minInt32Minus1, Yres: 300, Units: UnitsDpi},
+				err: fmt.Sprintf("Resolution Xres %d out of range", minInt32Minus1),
+			},
+			testData{
+				v:   Resolution{Xres: 300, Yres: maxInt32Plus1, Units: UnitsDpi},
+				err: fmt.Sprintf("Resolution Yres %d out of range", maxInt32Plus1),
+			},
+		)
 	}
 
 	for _, test := range tests {
