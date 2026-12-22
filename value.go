@@ -421,6 +421,9 @@ func (v Time) encode() ([]byte, error) {
 	//     - Kiribata has a UTC+14 time zone (according to CUPS sourced)
 
 	year := v.Year()
+	if year < 0 || year > math.MaxUint16 {
+		return nil, fmt.Errorf("Time Year %d out of range", year)
+	}
 	_, zone := v.Zone()
 	dir := byte('+')
 	if zone < 0 {
@@ -533,6 +536,12 @@ func (v Resolution) encode() ([]byte, error) {
 	//    1 byte:  Units
 
 	x, y := v.Xres, v.Yres
+	if x < math.MinInt32 || x > math.MaxInt32 {
+		return nil, fmt.Errorf("Resolution Xres %d out of range", x)
+	}
+	if y < math.MinInt32 || y > math.MaxInt32 {
+		return nil, fmt.Errorf("Resolution Yres %d out of range", y)
+	}
 
 	return []byte{
 		byte(x >> 24), byte(x >> 16), byte(x >> 8), byte(x),
@@ -603,6 +612,12 @@ func (v Range) encode() ([]byte, error) {
 	//    4 bytes: Upper
 
 	l, u := v.Lower, v.Upper
+	if l < math.MinInt32 || l > math.MaxInt32 {
+		return nil, fmt.Errorf("Range Lower %d out of range", l)
+	}
+	if u < math.MinInt32 || u > math.MaxInt32 {
+		return nil, fmt.Errorf("Range Upper %d out of range", u)
+	}
 
 	return []byte{
 		byte(l >> 24), byte(l >> 16), byte(l >> 8), byte(l),
